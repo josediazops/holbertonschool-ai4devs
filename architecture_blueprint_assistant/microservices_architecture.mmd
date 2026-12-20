@@ -11,6 +11,7 @@ graph TD
   G --> S6[Group Commute Service]
   G --> S7[Driver and Vehicle Service]
   G --> S8[Analytics and Reporting Service]
+  G --> S9[Notification Service]
 
   S1 --> DB1[(Auth DB)]
   S2 --> DB2[(Ride DB)]
@@ -25,7 +26,7 @@ graph TD
   S4 --> Q
   S5 --> Q
   S6 --> Q
-  Q --> S9[Notification Service]
+  Q --> S9
   Q --> S3
   Q --> S5
   Q --> S8

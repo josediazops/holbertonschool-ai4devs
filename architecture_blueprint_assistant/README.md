@@ -36,6 +36,10 @@ architecture_blueprint_assistant/
 │
 ├── README.md
 ├── app_concept.md
+├── monolith_architecture.mmd
+├── monolith_description.md
+├── microservices_architecture.mmd
+├── microservices_description.md
 │
 └── ...
 ```
@@ -54,9 +58,19 @@ EcoRide focuses on:
 - Group commute coordination.
 - Integrated payments.
 - Driver verification and ratings.
+- Environmental rewards.
 - Enviromental rewards.
 
 See [`app_concept.md`](app_concept.md) for the complete application description.
+
+## Architecture Designs
+
+| Design | Diagram | Description |
+|---|---|---|
+| Monolith | [`monolith_architecture.mmd`](monolith_architecture.mmd) | [`monolith_description.md`](monolith_description.md) |
+| Microservices | [`microservices_architecture.mmd`](microservices_architecture.mmd) | [`microservices_description.md`](microservices_description.md) |
+
+The monolith design puts all EcoRide modules in one deployable application with one database. The microservices design splits the same app into 9 independent services, each with its own database, connected through an API gateway and a message broker.
 
 ## Architecture Topics
 
