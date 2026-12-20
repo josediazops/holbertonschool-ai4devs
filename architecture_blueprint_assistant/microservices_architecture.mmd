@@ -1,0 +1,37 @@
+graph TD
+  A[Rider Mobile App] --> G[API Gateway]
+  B[Driver Mobile App] --> G
+  C[Corporate and Admin Web Dashboard] --> G
+
+  G --> S1[Auth and Verification Service]
+  G --> S2[Ride Matching Service]
+  G --> S3[Carbon Footprint Service]
+  G --> S4[Payment Service]
+  G --> S5[Ratings and Rewards Service]
+  G --> S6[Group Commute Service]
+  G --> S7[Driver and Vehicle Service]
+  G --> S8[Analytics and Reporting Service]
+
+  S1 --> DB1[(Auth DB)]
+  S2 --> DB2[(Ride DB)]
+  S3 --> DB3[(Carbon DB)]
+  S4 --> DB4[(Payment DB)]
+  S5 --> DB5[(Ratings DB)]
+  S6 --> DB6[(Group DB)]
+  S7 --> DB7[(Vehicle DB)]
+  S8 --> DB8[(Analytics DB)]
+
+  S2 --> Q{{Message Broker}}
+  S4 --> Q
+  S5 --> Q
+  S6 --> Q
+  Q --> S9[Notification Service]
+  Q --> S3
+  Q --> S5
+  Q --> S8
+
+  S2 --> S7
+  S4 --> X1[Payment Gateway]
+  S2 --> X2[Mapping Provider]
+  S7 --> X3[EV Charging Network API]
+  S9 --> X4[Push, Email and SMS Providers]
