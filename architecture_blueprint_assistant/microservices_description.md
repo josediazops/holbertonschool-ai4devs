@@ -6,7 +6,7 @@ In this design, EcoRide is split into small independent services. Each service o
 
 - **API Gateway**: Single entry point for the rider app, driver app, and web dashboard. Routes requests, checks tokens, applies rate limits, and balances load.
 
-## Services
+## Services (9 independent services)
 
 - **Auth and Verification Service**: Manages sign-up, login, sessions, authorization, and driver identity verification. Database: users and credentials.
 - **Ride Matching Service**: Core logic that pairs riders with drivers by location, destination, route efficiency, and EV preference. Calls the Mapping Provider and the Driver and Vehicle Service. Publishes ride events. Database: ride requests and trips.
