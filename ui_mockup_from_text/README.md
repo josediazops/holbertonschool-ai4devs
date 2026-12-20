@@ -7,6 +7,7 @@ A project that uses an AI assistant to turn a written description of an app into
 | File | Description |
 |---|---|
 | `ui_concept.md` | UI concept for the EcoRide rider app: purpose, users, core screens, and actions |
+| `mockups_v1/` | First-draft UI mockups generated with AI from `ui_concept.md` |
 
 ## The App: EcoRide Rider App
 
@@ -25,6 +26,18 @@ The EcoRide rider app helps riders book shared, low-emission rides quickly and s
 2. **Users**: who uses it and what they need
 3. **Core Screens**: the main screens of the app
 4. **Actions**: what users can do on those screens
+
+## Mockups (v1)
+
+The first draft mockups were generated with an AI design tool using `ui_concept.md` as the prompt, then exported as PNG files into `mockups_v1/`.
+
+| File | Screen |
+|---|---|
+| `dashboard.png` | Impact Dashboard |
+| `add_expense.png` | Ride Request |
+| `history.png` | Ride Options |
+
+These are first drafts. Review and correct the AI's output before relying on it.
 
 ## Workflow
 
