@@ -1,0 +1,16 @@
+graph TD
+  A[Rider Mobile App] --> G[API Gateway / Load Balancer]
+  B[Driver Mobile App] --> G
+  C[Corporate and Admin Web Dashboard] --> G
+  G --> M[EcoRide Backend Monolith]
+  M --> N1[Authentication and Verification Module]
+  M --> N2[Ride Matching Module]
+  M --> N3[Carbon Footprint Module]
+  M --> N4[Payments Module]
+  M --> N5[Ratings and Rewards Module]
+  M --> N6[Group Commute Module]
+  M --> N7[Notification Module]
+  M --> D[(Central Database)]
+  N4 --> X1[Payment Gateway]
+  N2 --> X2[Mapping Provider]
+  N2 --> X3[EV Charging Network API]
