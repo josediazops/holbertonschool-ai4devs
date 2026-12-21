@@ -46,16 +46,12 @@ paths:
         schema:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          example: '19.99'
-          description: Decimal sent as a string
         description: Minimum price
       - in: query
         name: max_price
         schema:
           type: string
           pattern: ^\d+(\.\d{1,2})?$
-          example: '19.99'
-          description: Decimal sent as a string
         description: Maximum price
       - in: query
         name: include_archived
@@ -516,7 +512,6 @@ components:
         sku:
           type: string
           pattern: ^[A-Z0-9-]{3,32}$
-          example: TSHIRT-BLK-M
         name:
           type: string
           minLength: 1
@@ -527,13 +522,10 @@ components:
           maxLength: 2000
         price:
           type: string
-          pattern: ^\d+(\.\d{1,2})?$
-          example: '19.99'
-          description: Decimal sent as a string; must be greater than 0
+          pattern: ^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$
         currency:
           type: string
           pattern: ^[A-Z]{3}$
-          example: USD
         category_id:
           type: string
           format: uuid
@@ -561,13 +553,10 @@ components:
           maxLength: 2000
         price:
           type: string
-          pattern: ^\d+(\.\d{1,2})?$
-          example: '19.99'
-          description: Decimal sent as a string; must be greater than 0
+          pattern: ^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$
         currency:
           type: string
           pattern: ^[A-Z]{3}$
-          example: USD
         category_id:
           type: string
           format: uuid
@@ -586,7 +575,6 @@ components:
         sku:
           type: string
           pattern: ^[A-Z0-9-]{3,32}$
-          example: TSHIRT-BLK-M
         name:
           type: string
           minLength: 1
@@ -597,13 +585,10 @@ components:
           maxLength: 2000
         price:
           type: string
-          pattern: ^\d+(\.\d{1,2})?$
-          example: '19.99'
-          description: Decimal sent as a string; must be greater than 0
+          pattern: ^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$
         currency:
           type: string
           pattern: ^[A-Z]{3}$
-          example: USD
         category_id:
           type: string
           format: uuid
@@ -782,8 +767,6 @@ components:
               value:
                 type: string
                 pattern: ^\d+(\.\d{1,2})?$
-                example: '19.99'
-                description: Decimal sent as a string
             additionalProperties: false
             required:
             - currency
@@ -859,7 +842,6 @@ components:
           properties:
             code:
               type: string
-              example: VALIDATION_ERROR
             message:
               type: string
             field:
