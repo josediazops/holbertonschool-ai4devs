@@ -1,0 +1,873 @@
+openapi: 3.0.3
+info:
+  title: Inventory API
+  version: 1.0.0
+  description: 'E-commerce inventory management. Roles: admin > editor > viewer. Rate limits per user
+    per minute: viewer 100, editor and admin 300, reports 10. Tokens come from an external identity provider
+    and expire after 1 hour.'
+servers:
+- url: https://api.example.com/api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Products
+- name: Stock
+- name: Categories
+- name: Reports
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      summary: List and search products
+      description: 'Minimum role: viewer.'
+      tags:
+      - Products
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: Partial name match
+      - in: query
+        name: sku
+        schema:
+          type: string
+        description: Exact SKU
+      - in: query
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        description: Category filter
+      - in: query
+        name: min_price
+        schema:
+          type: string
+          pattern: ^\d+(\.\d{1,2})?$
+          example: '19.99'
+          description: Decimal sent as a string
+        description: Minimum price
+      - in: query
+        name: max_price
+        schema:
+          type: string
+          pattern: ^\d+(\.\d{1,2})?$
+          example: '19.99'
+          description: Decimal sent as a string
+        description: Maximum price
+      - in: query
+        name: include_archived
+        schema:
+          type: boolean
+          default: false
+        description: Include archived products
+      responses:
+        '200':
+          description: Page of products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createProduct
+      summary: Create product
+      description: 'Minimum role: editor.'
+      tags:
+      - Products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /products/low-stock:
+    get:
+      operationId: listLowStock
+      summary: List low-stock products
+      description: 'Minimum role: viewer.'
+      tags:
+      - Products
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /products/{id}:
+    get:
+      operationId: getProduct
+      summary: Get product by ID
+      description: 'Minimum role: viewer.'
+      tags:
+      - Products
+      parameters:
+      - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: The product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      operationId: updateProduct
+      summary: Update product details
+      description: 'Minimum role: editor.'
+      tags:
+      - Products
+      parameters:
+      - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      operationId: archiveProduct
+      summary: Archive product (soft delete)
+      description: 'Minimum role: admin.'
+      tags:
+      - Products
+      parameters:
+      - $ref: '#/components/parameters/ProductId'
+      responses:
+        '204':
+          description: Product archived
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /products/{id}/stock-adjustments:
+    get:
+      operationId: listAdjustments
+      summary: Get stock movement history
+      description: 'Minimum role: viewer.'
+      tags:
+      - Stock
+      parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of adjustments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdjustmentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createAdjustment
+      summary: Adjust stock
+      description: 'Minimum role: editor.'
+      tags:
+      - Stock
+      parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentCreate'
+      responses:
+        '201':
+          description: Stock adjusted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Adjustment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /categories:
+    get:
+      operationId: listCategories
+      summary: List categories
+      description: 'Minimum role: viewer.'
+      tags:
+      - Categories
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of categories
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: createCategory
+      summary: Create category
+      description: 'Minimum role: editor.'
+      tags:
+      - Categories
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /stock-adjustments/bulk:
+    post:
+      operationId: bulkAdjust
+      summary: Bulk update stock (all or nothing)
+      description: 'Minimum role: editor.'
+      tags:
+      - Stock
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkAdjustmentCreate'
+      responses:
+        '201':
+          description: All adjustments applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkAdjustmentResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /reports/stock-summary:
+    get:
+      operationId: stockSummary
+      summary: Generate stock summary report
+      description: 'Minimum role: viewer.'
+      tags:
+      - Reports
+      responses:
+        '200':
+          description: Stock summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ProductId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      in: query
+      name: page
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number
+    Limit:
+      in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      description: Items per page
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema:
+        type: string
+        maxLength: 64
+      description: Kept for 24 hours to prevent duplicate changes
+  responses:
+    BadRequest:
+      description: Malformed request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Role not permitted
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: 'Conflict: duplicate value, insufficient stock or archived product'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Validation failure
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait
+    ServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    ProductCreate:
+      type: object
+      properties:
+        sku:
+          type: string
+          pattern: ^[A-Z0-9-]{3,32}$
+          example: TSHIRT-BLK-M
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        price:
+          type: string
+          pattern: ^\d+(\.\d{1,2})?$
+          example: '19.99'
+          description: Decimal sent as a string; must be greater than 0
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+          example: USD
+        category_id:
+          type: string
+          format: uuid
+        low_stock_threshold:
+          type: integer
+          minimum: 0
+          default: 10
+      additionalProperties: false
+      required:
+      - sku
+      - name
+      - price
+      - currency
+      - category_id
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        price:
+          type: string
+          pattern: ^\d+(\.\d{1,2})?$
+          example: '19.99'
+          description: Decimal sent as a string; must be greater than 0
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+          example: USD
+        category_id:
+          type: string
+          format: uuid
+        low_stock_threshold:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      minProperties: 1
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          pattern: ^[A-Z0-9-]{3,32}$
+          example: TSHIRT-BLK-M
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        price:
+          type: string
+          pattern: ^\d+(\.\d{1,2})?$
+          example: '19.99'
+          description: Decimal sent as a string; must be greater than 0
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+          example: USD
+        category_id:
+          type: string
+          format: uuid
+        low_stock_threshold:
+          type: integer
+          minimum: 0
+        quantity:
+          type: integer
+          minimum: 0
+        archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+      required:
+      - id
+      - sku
+      - name
+      - price
+      - currency
+      - category_id
+      - quantity
+      - low_stock_threshold
+      - archived
+      - created_at
+      - updated_at
+    CategoryCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      additionalProperties: false
+      required:
+      - name
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+    AdjustmentCreate:
+      type: object
+      properties:
+        change:
+          type: integer
+          not:
+            enum:
+            - 0
+        reason:
+          type: string
+          enum:
+          - restock
+          - sale
+          - return
+          - damage
+          - correction
+      additionalProperties: false
+      required:
+      - change
+      - reason
+    Adjustment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        product_id:
+          type: string
+          format: uuid
+        change:
+          type: integer
+          not:
+            enum:
+            - 0
+        reason:
+          type: string
+          enum:
+          - restock
+          - sale
+          - return
+          - damage
+          - correction
+        quantity_after:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+      required:
+      - id
+      - product_id
+      - change
+      - reason
+      - quantity_after
+      - created_at
+    BulkAdjustmentCreate:
+      type: object
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            properties:
+              product_id:
+                type: string
+                format: uuid
+              change:
+                type: integer
+                not:
+                  enum:
+                  - 0
+              reason:
+                type: string
+                enum:
+                - restock
+                - sale
+                - return
+                - damage
+                - correction
+            additionalProperties: false
+            required:
+            - product_id
+            - change
+            - reason
+      additionalProperties: false
+      required:
+      - items
+    BulkAdjustmentResult:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Adjustment'
+      additionalProperties: false
+      required:
+      - data
+    StockSummary:
+      type: object
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        total_products:
+          type: integer
+        total_units:
+          type: integer
+        low_stock_count:
+          type: integer
+        stock_value:
+          type: array
+          items:
+            type: object
+            properties:
+              currency:
+                type: string
+              value:
+                type: string
+                pattern: ^\d+(\.\d{1,2})?$
+                example: '19.99'
+                description: Decimal sent as a string
+            additionalProperties: false
+            required:
+            - currency
+            - value
+      additionalProperties: false
+      required:
+      - generated_at
+      - total_products
+      - total_units
+      - low_stock_count
+      - stock_value
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total_items:
+          type: integer
+        total_pages:
+          type: integer
+      additionalProperties: false
+      required:
+      - page
+      - limit
+      - total_items
+      - total_pages
+    ProductPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+      additionalProperties: false
+      required:
+      - data
+      - pagination
+    CategoryPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+      additionalProperties: false
+      required:
+      - data
+      - pagination
+    AdjustmentPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Adjustment'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+      additionalProperties: false
+      required:
+      - data
+      - pagination
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            field:
+              type: string
+          additionalProperties: false
+          required:
+          - code
+          - message
+      additionalProperties: false
+      required:
+      - error
