@@ -1,0 +1,19 @@
+# Summary of the project's AI rules.
+# Copilot does not read this file; the rules it uses are in .github/ and .vscode/.
+languages:
+  python:
+    style_guide: "pep8"
+    type_hints: true
+    docstrings: true
+    test_framework: "unittest"
+  javascript:
+    style_guide: "airbnb"
+    semicolons: true
+workflows:
+  code_review:
+    enabled: true
+    prompt_file: ".github/prompts/code-review.prompt.md"
+    focus_areas: ["security", "correctness", "performance"]
+  doc_generator:
+    enabled: true
+    prompt_file: ".github/prompts/generate-docs.prompt.md"
